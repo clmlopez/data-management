@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <a href="index.html">Back to Dashboard</a>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <style>
+        /* General Styles */
+        body {
+    font-family: 'Roboto', Arial, sans-serif;
+    background-color: #f7f3fa; /* Soft pastel lavender background */
+    margin: 0;
+    padding: 0;
+    color: #333;
+}
+
+/* Container Styles */
+.container {
+    margin: 20px;
+}
+
+/* Inside Container */
+.insideCon {
+    background-color: #ffffff; /* Clean white background */
+    padding: 20px;
+    border-radius: 8px; /* Softer corners */
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1); /* Subtle shadow for depth */
+}
+
+/* Form Styling */
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 15px; /* Space between form elements */
+}
+
+form input {
+    padding: 12px;
+    border: 1px solid #e0c7f6; /* Pastel purple border */
+    border-radius: 8px;
+    background-color: #faf3fe; /* Light pastel lavender */
+    font-size: 1rem;
+    transition: border-color 0.3s, background-color 0.3s;
+}
+
+form input:focus {
+    border-color: #d5b5eb; /* Slightly darker pastel purple on focus */
+    outline: none;
+    background-color: #f3e6fc; /* Slightly deeper pastel lavender background */
+}
+
+/* Button Styling */
+form button {
+    padding: 12px;
+    background-color: #f7c3e3; /* Pastel pink button */
+    border: none;
+    color: #ffffff;
+    cursor: pointer;
+    border-radius: 8px;
+    font-size: 1rem;
+    transition: background-color 0.3s;
+}
+
+form button:hover {
+    background-color: #f09cc9; /* Darker pastel pink */
+}
+
+/* Table Styles */
+.table-container {
+    margin-top: 20px;
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: #ffffff;
+    border-radius: 8px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1); /* Soft shadow for table */
+}
+
+table th, table td {
+    padding: 12px;
+    text-align: left;
+    border: 1px solid #e0e0e0;
+    font-size: 1rem;
+}
+
+table th {
+    background-color: #c3d8f7; /* Pastel blue for headers */
+    color: #ffffff;
+    font-weight: bold;
+}
+
+table tr:nth-child(even) {
+    background-color: #f3f8ff; /* Very light pastel blue for alternating rows */
+}
+
+table tr:hover {
+    background-color: #e7effd; /* Slightly darker pastel blue on hover */
+}
+
+/* Action Buttons */
+button {
+    padding: 8px 12px;
+    background-color: #d5b5eb; /* Pastel purple for buttons */
+    border: none;
+    color: #ffffff;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+
+button:hover {
+    background-color: #c3a3db; /* Slightly darker pastel purple on hover */
+}
+
+/* Link Styling */
+a {
+    display: inline-block;
+    margin-top: 25px;
+    color: #a1b4d1; /* Pastel blue color for links */
+    text-decoration: none;
+    font-size: 1.1rem;
+    transition: color 0.3s;
+}
+
+a:hover {
+    text-decoration: underline;
+    color: #859ab7; /* Darker pastel blue on hover */
+}
+
+    </style>
+    <script>
+        $(document).ready(function () {
+            const apiUrl = "https://finalproject.site/api/v1/movies";
+
+            // Fetch and display movies
+            function fetchMovies() {
+                $.ajax({
+                    url: apiUrl,
+                    method: "GET",
+                    success: function (data) {
+                        const tbody = $("#movie-list tbody");
+                        tbody.empty();
+                        data.forEach(movie => {
+                            tbody.append(`
+                                <tr>
+                                    <td>${movie.id}</td>
+                                    <td>${movie.title}</td>
+                                    <td>${movie.genre}</td>
+                                    <td>${movie.director}</td>
+                                    <td>
+                                        <button class="edit-btn" data-id="${movie.id}">Edit</button>
+                                        <button class="delete-btn" data-id="${movie.id}">Delete</button>
+                                    </td>
+                                </tr>
+                            `);
+                        });
+                    },
+                    error: function () {
+                        alert("Failed to fetch movies.");
+                    }
+                });
+            }
+
+            // Add or update movie
+            $("#movie-form").submit(function (e) {
+                e.preventDefault();
+                const id = $("#movie-id").val();
+                const movieData = {
+                    title: $("#movie_title").val(),
+                    genre: $("#movie_genre").val().trim(),
+                    director: $("#movie_director").val(),
+                    description: $("#movie_description").val(),
+                    duration: $("#movie_duration").val(),
+                    rating: $("#movie_rating").val(),
+                    language: $("#movie_language").val(),
+                    country: $("#movie_country").val(),
+                    cast: $("#movie_cast").val(),
+                    release_date: $("#movie_release_date").val(),
+                };
+
+                if (id) {
+                    // Update movie
+                    $.ajax({
+                        url: `${apiUrl}/${id}`,
+                        method: "PUT",
+                        contentType: "application/json",
+                        data: JSON.stringify(movieData),
+                        success: function () {
+                            alert("Movie updated successfully.");
+                            fetchMovies();
+                            $("#movie-form")[0].reset();
+                            $("#movie-id").val("");
+                        },
+                        error: function (xhr) {
+                            alert(`Failed to update movie: ${xhr.responseText || "An unknown error occurred."}`);
+                        }
+                    });
+                } else {
+                    // Add new movie
+                    $.ajax({
+                        url: apiUrl,
+                        method: "POST",
+                        contentType: "application/json",
+                        data: JSON.stringify(movieData),
+                        success: function () {
+                            alert("Movie added successfully.");
+                            fetchMovies();
+                            $("#movie-form")[0].reset();
+                        },
+                        error: function (xhr) {
+                            alert(`Failed to add movie: ${xhr.responseText || "An unknown error occurred."}`);
+                        }
+                    });
+                }
+            });
+
+            // Edit button functionality
+            $(document).on("click", ".edit-btn", function () {
+                const id = $(this).data("id");
+                $.ajax({
+                    url: `${apiUrl}/${id}`,
+                    method: "GET",
+                    success: function (movie) {
+                        $("#movie_id").val(movie.id);
+                        $("#movie_title").val(movie.title);
+                        $("#movie_genre").val(movie.genre);
+                        $("#movie_director").val(movie.director);
+                        $("#movie_description").val(movie.description);
+                        $("#movie_duration").val(movie.duration);
+                        $("#movie_rating").val(movie.rating);
+                        $("#movie_language").val(movie.language);
+                        $("#movie_cast").val(movie.cast);
+                        $("#movie_release_date").val(movie.release_date);
+
+
+                    },
+                    error: function () {
+                        alert("Failed to fetch movie details.");
+                    }
+                });
+            });
+
+            // Delete button functionality
+            $(document).on("click", ".delete-btn", function () {
+                const id = $(this).data("id");
+                if (confirm("Are you sure you want to delete this movie?")) {
+                    $.ajax({
+                        url: `${apiUrl}/${id}`,
+                        method: "DELETE",
+                        success: function () {
+                            alert("Movie deleted successfully.");
+                            fetchMovies();
+                        },
+                        error: function () {
+                            alert("Failed to delete movie.");
+                        }
+                    });
+                }
+            });
+
+            // Initial fetch
+            fetchMovies();
+        });
+    </script>
+</head>
+<body>
+<div class="container">
+    <div class="insideCon">
+    <h1>Movies</h1>
+    <form id="movie-form">
+        <input type="hidden" id="movie-id">
+        <label for="movie_title">Title</label>
+        <input type="text" id="movie_title" required>
+        <label for="movie_genre">Genre</label>
+        <input type="text" id="movie_genre" required>
+        <label for="movie_director">Director</label>
+        <input type="text" id="movie_director" required>
+        <label for="movie_description">Description</label>
+        <input type="text" id="movie_description" required>
+        <label for="movie_duration">Duration</label>
+        <input type="text" id="movie_duration" required>
+        <label for="movie_rating">Rating</label>
+        <input type="text" id="movie_rating" required>
+        <label for="movie_language">Language</label>
+        <input type="text" id="movie_language" required>
+        <label for="movie_country">Country</label>
+        <input type="text" id="movie_country" required>
+        <label for="movie_cast">Cast</label>
+        <input type="text" id="movie_cast" required>
+        <label for="movie_release_date">Release Date</label>
+        <input type="date" id="movie_release_date" required>
+        <button type="submit">Add/Update Movie</button>
+    </form>
+    <div class="table-container">
+    <table id="movie-list">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Title</th>
+                <th>Genre</th>
+                <th>Director</th>
+                <th>Actions</th>
+                <th>Description</th>
+                <th>Duration</th>
+                <th>Rating</th>
+                <th>Language</th>
+                <th>Country</th>
+                <th>Cast</th>
+                <th>Release Date</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- Data will be populated here -->
+        </tbody>
+    </table>
+</div>
+</div>
+</body>
+</html>

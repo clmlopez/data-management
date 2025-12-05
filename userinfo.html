@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Info</title>
+    <a href="index.html">Back to Dashboard</a>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+   <style>
+    /* General Styles */
+body {
+    font-family: 'Roboto', Arial, sans-serif;
+    background-color: #f7f3fa; /* Soft pastel lavender background */
+    margin: 0;
+    padding: 0;
+    color: #333;
+}
+
+/* Container */
+.container {
+    margin: 30px;
+}
+
+/* Inside Container Styles */
+.insideCon {
+    background-color: #ffffff; /* White background for form and table */
+    padding: 25px;
+    border-radius: 10px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1); /* Soft shadow */
+}
+
+/* Form Styling */
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+form input {
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font-size: 1rem;
+    background-color: #faf3fe; /* Light pastel lavender for input fields */
+    transition: border-color 0.3s;
+}
+
+form input:focus {
+    border-color: #d5b5eb; /* Soft pastel purple on focus */
+    outline: none;
+    background-color: #f3e6fc; /* Slightly deeper pastel lavender background */
+}
+
+form button {
+    padding: 12px;
+    background-color: #f7c3e3; /* Pastel pink */
+    border: none;
+    color: #fff;
+    cursor: pointer;
+    border-radius: 8px;
+    font-size: 1rem;
+    transition: background-color 0.3s;
+}
+
+form button:hover {
+    background-color: #f09cc9; /* Darker pastel pink */
+}
+
+/* Table Container Styling */
+.table-container {
+    margin-top: 30px;
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: #ffffff; /* White background for table */
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1); /* Soft shadow */
+    border-radius: 10px;
+}
+
+table th, table td {
+    padding: 12px;
+    text-align: left;
+    border-bottom: 1px solid #eee; /* Light pastel border for rows */
+    font-size: 1rem;
+}
+
+table th {
+    background-color: #c3d8f7; /* Pastel blue background for header */
+    color: #333;
+    font-weight: 600;
+}
+
+table tr:nth-child(even) {
+    background-color: #f3f8ff; /* Very light pastel blue for alternating rows */
+}
+
+table tr:hover {
+    background-color: #e7effd; /* Slightly darker pastel blue on hover */
+}
+
+/* Button Styling */
+button {
+    padding: 8px 15px;
+    margin: 5px;
+    background-color: #d5b5eb; /* Pastel purple for action buttons */
+    color: white;
+    border: none;
+    cursor: pointer;
+    border-radius: 5px;
+    font-size: 1rem;
+    transition: background-color 0.3s;
+}
+
+button:hover {
+    background-color: #c3a3db; /* Slightly darker pastel purple on hover */
+}
+
+/* Link Styling */
+a {
+    display: inline-block;
+    margin-top: 25px;
+    color: #a1b4d1; /* Pastel blue for links */
+    text-decoration: none;
+    font-size: 1.1rem;
+    transition: color 0.3s;
+}
+
+a:hover {
+    text-decoration: underline;
+    color: #859ab7; /* Darker pastel blue on hover */
+}
+</style>
+    <script>
+        $(document).ready(function() {
+            const apiBaseUrl = "https://finalproject.site/api/v1/users";
+
+            // Fetch and display user data
+            function fetchUsers() {
+                $.ajax({
+                    url: apiBaseUrl,
+                    method: "GET",
+                    success: function(data) {
+                        const tbody = $("#user-list tbody");
+                        tbody.empty();
+                        data.forEach(user => {
+                            tbody.append(`
+                                <tr>
+                                    <td>${user.id}</td>
+                                    <td>${user.name}</td>
+                                    <td>${user.email}</td>
+                                    <td>${user.username}</td>
+                                    <td>
+                                        <button class="edit-btn" data-id="${user.id}" data-name="${user.name}" data-email="${user.email}" data-username="${user.username}">Edit</button>
+                                        <button class="delete-btn" data-id="${user.id}">Delete</button>
+                                    </td>
+                                </tr>
+                            `);
+                        });
+                    },
+                    error: function() {
+                        alert("Failed to fetch user data.");
+                    }
+                });
+            }
+
+            // Add or update user
+            $("#user-form").submit(function(event) {
+                event.preventDefault();
+
+                const userId = $("#user-id").val();
+                const userData = {
+                    name: $("#user_name").val(),
+                    email: $("#user_email").val(),
+                    username: $("#user_username").val()
+                };
+
+                if (userId) {
+                    // Update user
+                    $.ajax({
+                        url: `${apiBaseUrl}/${userId}`,
+                        method: "PUT",
+                        contentType: "application/json",
+                        data: JSON.stringify(userData),
+                        success: function() {
+                            alert("User updated successfully.");
+                            fetchUsers();
+                            $("#user-form")[0].reset();
+                            $("#user-id").val("");
+                        },
+                        error: function() {
+                            alert("Failed to update user.");
+                        }
+                    });
+                } else {
+                    // Add user
+                    $.ajax({
+                        url: apiBaseUrl,
+                        method: "POST",
+                        contentType: "application/json",
+                        data: JSON.stringify(userData),
+                        success: function() {
+                            alert("User added successfully.");
+                            fetchUsers();
+                            $("#user-form")[0].reset();
+                        },
+                        error: function() {
+                            alert("Failed to add user.");
+                        }
+                    });
+                }
+            });
+
+            // Edit user
+            $(document).on("click", ".edit-btn", function() {
+                const id = $(this).data("id");
+                const name = $(this).data("name");
+                const email = $(this).data("email");
+                const username = $(this).data("username");
+
+                $("#user-id").val(id);
+                $("#user_name").val(name);
+                $("#user_email").val(email);
+                $("#user_username").val(username);
+            });
+
+            // Delete user
+            $(document).on("click", ".delete-btn", function() {
+                const id = $(this).data("id");
+
+                if (confirm("Are you sure you want to delete this user?")) {
+                    $.ajax({
+                        url: `${apiBaseUrl}/${id}`,
+                        method: "DELETE",
+                        success: function() {
+                            alert("User deleted successfully.");
+                            fetchUsers();
+                        },
+                        error: function() {
+                            alert("Failed to delete user.");
+                        }
+                    });
+                }
+            });
+
+            // Initial fetch
+            fetchUsers();
+        });
+    </script>
+</head>
+<body>
+
+<div class="container">
+    <div class="insideCon">
+    <h1>User Info</h1>
+    <form id="user-form">
+        <input type="hidden" id="user-id">
+        <label for="user_name">Name</label>
+        <input type="text" id="user_name" required>
+        <label for="user_email">Email</label>
+        <input type="email" id="user_email" required>
+        <label for="user_username">Username</label>
+        <input type="text" id="user_username" required>
+        <button type="submit">Add/Update User</button>
+    </form>
+    <div class="table-container">
+    <table id="user-list">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Username</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- Data will be populated here -->
+        </tbody>
+    </table>
+</div>
+</div>
+</div>
+</body>
+</html>

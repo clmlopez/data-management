@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Info</title>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="students.js" defer></script>
+    <a href="index.html">Back to Dashboard</a>
+
+</head>
+<style>
+/* General Styles */
+body {
+    font-family: 'Roboto', Arial, sans-serif;
+    background-color: #f0f0ff; /* Light pastel blue background */
+    margin: 0;
+    padding: 0;
+    color: #333;
+}
+
+/* Form and Table Styles */
+.container {
+    margin: 30px;
+}
+
+/* Inside Container */
+.insideCon {
+    background-color: #ffffff; /* White background for the form and table */
+    padding: 25px;
+    border-radius: 10px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1); /* Soft shadow for modern look */
+}
+
+/* Form Styling */
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+form input {
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font-size: 1rem;
+    background-color: #faf3ff; /* Light pastel pink for input fields */
+    transition: border-color 0.3s;
+}
+
+form input:focus {
+    border-color: #cfa8ff; /* Light pastel purple when focused */
+    outline: none;
+}
+
+form button {
+    padding: 12px;
+    background-color: #a8b8ff; /* Light pastel blue button */
+    border: none;
+    color: #fff;
+    cursor: pointer;
+    border-radius: 8px;
+    font-size: 1rem;
+    transition: background-color 0.3s;
+}
+
+form button:hover {
+    background-color: #788fff; /* Slightly darker pastel blue on hover */
+}
+
+/* Table Container */
+.table-container {
+    margin-top: 30px;
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: #ffffff; /* White background for table */
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1); /* Soft shadow */
+    border-radius: 10px;
+}
+
+table th, table td {
+    padding: 12px;
+    text-align: left;
+    border-bottom: 1px solid #eee; /* Light border for rows */
+    font-size: 1rem;
+}
+
+table th {
+    background-color: #e6d9ff; /* Light pastel purple background for table headers */
+    color: #333;
+    font-weight: 600;
+}
+
+table tr:nth-child(even) {
+    background-color: #fef3ff; /* Light pastel pink for alternating rows */
+}
+
+table tr:hover {
+    background-color: #d9ecff; /* Light pastel blue on hover */
+}
+
+/* Button Styling */
+button {
+    padding: 8px 15px;
+    margin: 5px;
+    background-color: #cfa8ff; /* Pastel purple button */
+    color: white;
+    border: none;
+    cursor: pointer;
+    border-radius: 5px;
+    font-size: 1rem;
+}
+
+button:hover {
+    background-color: #a67cff; /* Slightly darker pastel purple on hover */
+}
+
+/* Link Styling */
+a {
+    display: inline-block;
+    margin-top: 25px;
+    color: #a88eff; /* Pastel purple color for links */
+    text-decoration: none;
+    font-size: 1.1rem;
+    transition: color 0.3s;
+}
+
+a:hover {
+    text-decoration: underline;
+    color: #865ed9; /* Darker pastel purple color on hover */
+}
+
+</style>
+<body>
+    <div class="navBar">
+        <h1>Students</h1>
+    </div>
+    <div class="container">
+        <div class="insideCon">
+            <h1>Student Info</h1>
+            <form id="student-form">
+                <input type="hidden" id="student-id">
+                <label for="student_name">Name</label>
+                <input type="text" id="student_name" required>
+                <label for="student_grade">Grade</label>
+                <input type="text" id="student_grade" required>
+                <label for="student_course">Course</label>
+                <input type="text" id="student_course" required>
+                <button type="submit">Add/Update Student</button>
+            </form>
+            <div class="table-container">
+                <table id="student-list">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Grade</th>
+                            <th>Course</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Data will be populated here -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
